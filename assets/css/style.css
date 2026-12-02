@@ -1,0 +1,1038 @@
+/* ==========================================================================
+   Suyeon Im — portfolio
+   creech.co 의 디자인 언어: 산세리프 12px 대문자 UI + 세리프 카피,
+   풀블리드 히어로, 메이슨리 그리드, 가로 마퀴 밴드, 하단 고정 내비게이션 바.
+   바꾸고 싶은 값은 대부분 아래 :root 안에 있습니다.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   서체 — assets/fonts/ 에 들어 있는 파일을 직접 씁니다.
+
+   Helvetica Neue     헤드라인 · 본문 · 메뉴 전부. i-D 처럼 Regular 한 굵기만 씁니다.
+   New Letter Gothic  작은 대문자 라벨만 (i-D 와 같은 역할). 역시 한 굵기.
+   Cavalhatriz        맨 위 이름(워드마크) 한 곳에만.
+
+   굵기를 더 쓰고 싶어지면 여기에 @font-face 를 추가하면 됩니다.
+   (Light · Medium · New Letter Gothic Bold 파일은 assets/fonts/ 에 그대로 있습니다.)
+-------------------------------------------------------------------------- */
+
+@font-face{
+  font-family:"Helvetica Neue LT";
+  src:url("../fonts/HelveticaNeue-Roman.otf") format("opentype");
+  font-weight:400; font-style:normal; font-display:swap;
+}
+
+/* 이름(워드마크) 전용 */
+@font-face{
+  font-family:"Cavalhatriz";
+  src:url("../fonts/Cavalhatriz.ttf") format("truetype");
+  font-weight:400; font-style:normal; font-display:swap;
+}
+
+@font-face{
+  font-family:"NewLetterGothicC";
+  src:url("../fonts/NewLetterGothicC.woff") format("woff");
+  font-weight:400; font-style:normal; font-display:swap;
+}
+
+/* 한국어 전용 — Pretendard Regular, 자주 쓰는 한글 2,780자만 담은 파일 (subset).
+   unicode-range 로 한글 글자에만 걸어 두어서 영문 · 숫자 · 문장부호는
+   어떤 경우에도 이 서체로 가지 않습니다 (영어는 그대로 Helvetica · New Letter Gothic).
+   한글 페이지가 없는 화면에서는 아예 내려받지도 않습니다.
+   이 파일에 없는 드문 한글은 맥 · 윈도우의 기본 한글 서체로 나옵니다. */
+@font-face{
+  font-family:"Pretendard KR";
+  src:url("../fonts/Pretendard-Regular.subset.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap;
+  unicode-range:U+1100-11FF, U+3000-303F, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
+}
+
+:root{
+  /* 색 */
+  --bg:          #ffffff;
+  --bg-soft:     #f1f0ee;   /* 문장 슬라이드 / about 바탕 */
+  --ink:         #000000;
+  --ink-mute:    #808080;   /* 호버 · 보조 텍스트 */
+  --line:        #000000;
+  --on-media:    #ffffff;
+
+  /* 하단 바 — 뒤가 비치는 회색, 테두리 없음 */
+  --bar-bg:      rgba(96,96,96,.62);
+  --bar-radius:  16px;      /* 완전 둥근 알약(9999px)과 각진 사각형의 중간 */
+
+  /* 간격 */
+  --pad:         40px;      /* 페이지 좌우 여백 */
+  --gap:         20px;      /* 그리드 가로 간격 */
+  --gap-y:       24px;      /* 그리드 세로 간격 */
+  --radius:      8px;
+
+  /* 타이포 */
+  /* 영문은 Helvetica Neue, 한글은 Pretendard. 한글 서체를 Arial 뒤가 아니라 앞에 둔 건
+     Pretendard 가 unicode-range 로 한글에만 걸려 있어서 영문 순서에 끼어들지 않기 때문입니다. */
+  --sans: "Helvetica Neue LT", "Helvetica Neue", Helvetica, "Pretendard KR", Arial, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --logo: "Cavalhatriz", "Helvetica Neue LT", "Helvetica Neue", Helvetica, sans-serif;
+  /* New Letter Gothic 에는 한글이 없어서, 라벨 안의 한글도 Pretendard 로 나옵니다 */
+  --mono: "NewLetterGothicC", "Letter Gothic", "Pretendard KR", Menlo, Monaco, Consolas, "Courier New", "Apple SD Gothic Neo", "Malgun Gothic", monospace;
+  /* 글자 크기와 자간 — i-D 의 쓰임새를 Helvetica Neue 에 맞게 옮긴 값입니다.
+     Univers(i-D)는 Helvetica 보다 글자 사이가 0.026em 쯤 넓게 만들어져 있어서,
+     i-D 의 값에 그만큼을 더해야 눈에 같은 간격이 됩니다. (제목 -0.06 → -0.035, 메뉴 0 → 0.025) */
+  --title-track: -0.035em;  /* 모든 제목 공통 — 크기와 상관없이 한 값 */
+  --nav-size:    14px;      /* 하단 바 메뉴 */
+  --nav-track:   0.025em;
+  --ui-size:     12px;      /* 작은 라벨 (New Letter Gothic) — 크기도 자간도 한 가지만 */
+  --ui-track:    0.033em;
+
+  /* 움직임 */
+  --ease:        cubic-bezier(.215,.61,.355,1);
+  --dur:         .45s;
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+
+html{ -webkit-text-size-adjust:100%; }
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  font-weight:400;
+  line-height:1.2;
+  letter-spacing:.02em;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
+}
+
+img,video{ display:block; max-width:100%; }
+
+a{ color:inherit; text-decoration:none; }
+
+h1,h2,h3,h4,p,figure,dl,dd,ul{ margin:0; padding:0; }
+ul{ list-style:none; }
+
+::selection{ background:var(--ink); color:var(--bg); }
+
+.sr-only{
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+
+/* --------------------------------------------------------------------------
+   1. 공통 조판
+   -------------------------------------------------------------------------
+   .ui       작은 대문자 라벨 — New Letter Gothic
+   .display  헤드라인 · 카피 — Helvetica Neue
+-------------------------------------------------------------------------- */
+
+.ui{
+  font-family:var(--mono);
+  font-size:var(--ui-size);
+  font-weight:400;
+  line-height:2;
+  letter-spacing:var(--ui-track);
+  text-transform:uppercase;
+}
+
+.display{
+  font-family:var(--sans);
+  font-weight:400;
+  letter-spacing:-.012em;
+}
+
+.link-hover{ transition:color var(--dur) var(--ease); }
+.link-hover:hover,
+.link-hover[aria-current="page"]{ color:var(--ink-mute); }
+
+.wrap{ padding-left:var(--pad); padding-right:var(--pad); }
+
+/* --------------------------------------------------------------------------
+   2. 헤더 — 이름만 (이동은 아래 하단 바가 맡습니다)
+-------------------------------------------------------------------------- */
+
+.head{
+  position:absolute; top:0; left:0; width:100%; z-index:50;
+  color:var(--on-media);
+  pointer-events:none;
+  /* 히어로가 크로스페이드되는 속도에 맞춰 글자색도 같이 넘어갑니다 */
+  transition:color 1.1s var(--ease);
+}
+.head.is-dark{ color:var(--ink); }
+
+.head__nav{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:0 var(--pad);
+}
+
+.head__nav > *{ pointer-events:auto; }
+
+.head__logo{
+  display:block;
+  padding:22px 0;
+  font-family:var(--logo);
+  font-size:46px;
+  font-weight:400;
+  letter-spacing:0;
+  line-height:1;
+  white-space:nowrap;
+  transition:color var(--dur) var(--ease);
+}
+.head__logo:hover{ color:var(--ink-mute); }
+
+/* --------------------------------------------------------------------------
+   3. 하단 바 — 모든 페이지에 따라다니는 내비게이션
+   -------------------------------------------------------------------------
+   i-D 처럼 뒤가 비치는 회색 + 블러. 글자는 흰색.
+   회색 농도는 --bar-bg 에서 조절합니다. 더 연하게 하면 흰 글씨가 안 보이니
+   그때는 글자색도 같이 어둡게 바꿔야 합니다.
+-------------------------------------------------------------------------- */
+
+.bar{
+  position:fixed;
+  left:50%;
+  bottom:var(--pad);
+  transform:translateX(-50%);
+  z-index:60;
+
+  display:flex;
+  align-items:center;
+  gap:2px;
+  padding:4px;
+
+  background:var(--bar-bg);
+  border-radius:var(--bar-radius);
+  max-width:calc(100vw - var(--pad) * 2);
+
+  -webkit-backdrop-filter:blur(20px) saturate(140%);
+  backdrop-filter:blur(20px) saturate(140%);
+}
+
+/* 메뉴 글자 — i-D 처럼 14px Regular, 대문자로 바꾸지 않고 적힌 그대로 (Home, Projects …)
+   Contact 는 <button> 이라 테두리 · 배경 같은 기본 모양도 여기서 지웁니다. */
+.bar__item{
+  font-family:var(--sans);
+  font-size:var(--nav-size);
+  font-weight:400;
+  line-height:1.7;
+  letter-spacing:var(--nav-track);
+  white-space:nowrap;
+  padding:5px 16px;
+  border:0;
+  border-radius:calc(var(--bar-radius) - 5px);
+  background:none;
+  color:#fff;
+  cursor:pointer;
+  /* 바탕이 연한 회색이라 흰 글씨가 뜨지 않도록 아주 옅게 받쳐 줍니다 */
+  text-shadow:0 1px 2px rgba(0,0,0,.28);
+  transition:background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.bar__item:hover{ background:rgba(255,255,255,.18); }
+
+/* 현재 페이지 — 흰 바탕에 어두운 글자로 뒤집습니다 */
+.bar__item[aria-current="page"]{
+  background:#fff;
+  color:#1a1a1a;
+  text-shadow:none;
+}
+.bar__item[aria-current="page"]:hover{ background:#fff; }
+
+/* 키보드로 이동할 때 지금 어디에 있는지 보이게 */
+.bar__item:focus-visible,
+.bar__lang-btn:focus-visible{
+  outline:2px solid #fff;
+  outline-offset:-2px;
+}
+
+/* 언어 — 메뉴와 EN · KO 사이의 가는 세로선 */
+.bar__sep{
+  flex-shrink:0;
+  width:1px;
+  height:16px;
+  margin:0 6px;
+  background:rgba(255,255,255,.4);
+}
+
+.bar__lang{ display:flex; }
+
+/* EN · KO — 메뉴와 같은 글자, 고른 쪽만 밝게.
+   현재 페이지 표시(흰 바탕)와 헷갈리지 않도록 바탕은 칠하지 않습니다. */
+.bar__lang-btn{
+  font-family:var(--sans);
+  font-size:var(--nav-size);
+  font-weight:400;
+  line-height:1.7;
+  letter-spacing:var(--nav-track);
+  white-space:nowrap;
+  padding:5px 7px;
+  border:0;
+  border-radius:calc(var(--bar-radius) - 5px);
+  background:none;
+  color:#fff;
+  opacity:.5;
+  cursor:pointer;
+  text-shadow:0 1px 2px rgba(0,0,0,.28);
+  transition:opacity var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.bar__lang-btn:hover{ opacity:.85; background:rgba(255,255,255,.12); }
+.bar__lang-btn[aria-pressed="true"]{ opacity:1; cursor:default; }
+.bar__lang-btn[aria-pressed="true"]:hover{ background:none; }
+
+/* --------------------------------------------------------------------------
+   3-1. 연락처 패널 — 툴바의 Contact 를 누르면 열립니다
+-------------------------------------------------------------------------- */
+
+.cx{
+  position:fixed; inset:0; z-index:200;
+  display:flex; align-items:center; justify-content:center;
+  padding:var(--pad);
+  pointer-events:none;
+  visibility:hidden;
+}
+.cx.is-open{ pointer-events:auto; visibility:visible; }
+
+.cx__scrim{
+  position:absolute; inset:0;
+  background:rgba(0,0,0,.28);
+  opacity:0;
+  transition:opacity var(--dur) var(--ease);
+}
+.cx.is-open .cx__scrim{ opacity:1; }
+
+.cx__card{
+  position:relative;
+  width:min(460px, 100%);
+  background:#fff;
+  border-radius:var(--bar-radius);
+  padding:22px 26px 26px;
+  opacity:0;
+  transform:translateY(10px) scale(.98);
+  transition:opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.cx.is-open .cx__card{ opacity:1; transform:none; }
+
+.cx__top{
+  display:flex; align-items:center; justify-content:space-between;
+  padding-bottom:14px;
+}
+.cx__close{
+  background:none; border:0; padding:0; cursor:pointer;
+  font-family:var(--mono);
+  font-size:var(--ui-size); letter-spacing:var(--ui-track); text-transform:uppercase;
+  color:var(--ink-mute);
+  transition:color var(--dur) var(--ease);
+}
+.cx__close:hover{ color:var(--ink); }
+
+.cx__row{
+  display:grid;
+  grid-template-columns:88px 1fr;
+  gap:12px;
+  align-items:baseline;
+  padding:13px 0;
+  border-top:1px solid rgba(0,0,0,.14);
+}
+.cx__label{
+  font-family:var(--mono);
+  font-size:var(--ui-size); letter-spacing:var(--ui-track); text-transform:uppercase;
+  color:var(--ink-mute);
+}
+.cx__value{
+  font-family:var(--sans);
+  font-size:18px;
+  letter-spacing:-.012em;
+  transition:color var(--dur) var(--ease);
+}
+a.cx__value:hover{ color:var(--ink-mute); }
+
+.cx__note{
+  margin-top:18px;
+  font-family:var(--mono);
+  font-size:var(--ui-size); letter-spacing:var(--ui-track); text-transform:uppercase;
+  color:var(--ink-mute);
+}
+
+/* --------------------------------------------------------------------------
+   4. 미디어 — 이미지가 없으면 tone 색 카드로 보입니다
+-------------------------------------------------------------------------- */
+
+.media{
+  position:relative;
+  overflow:hidden;
+  border-radius:var(--radius);
+  background:var(--tone,#d9d6d1);
+}
+.media > img,
+.media > video{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  object-fit:cover;
+  opacity:0;
+  transition:opacity .8s var(--ease);
+}
+.media > img.is-loaded,
+.media > video.is-loaded{ opacity:1; }
+
+/* 파일이 아직 없을 때 — 어떤 파일을 넣어야 하는지 표시 */
+.media__slot{
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  padding:12px;
+  font-family:var(--mono);
+  font-size:var(--ui-size); font-weight:400; letter-spacing:var(--ui-track); text-transform:uppercase;
+  color:rgba(255,255,255,.62);
+  text-align:center;
+  pointer-events:none;
+}
+.media.is-filled .media__slot{ display:none; }
+
+.media--radius-0{ border-radius:0; }
+
+/* --------------------------------------------------------------------------
+   5. 히어로 — 풀블리드 크로스페이드 슬라이드쇼
+-------------------------------------------------------------------------- */
+
+.hero{
+  position:relative;
+  height:100svh;
+  min-height:520px;
+  overflow:hidden;
+  background:var(--bg-soft);
+}
+
+.hero__slide{
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 1.1s var(--ease);
+}
+.hero__slide.is-on{ opacity:1; pointer-events:auto; }
+
+.hero__bg{
+  position:absolute; inset:0;
+  background:var(--tone,#333);
+  overflow:hidden;
+}
+.hero__bg img,
+.hero__bg video{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  object-fit:cover;
+  opacity:0;
+  transition:opacity 1.2s var(--ease);
+}
+.hero__bg img.is-loaded,
+.hero__bg video.is-loaded{ opacity:1; }
+
+/* 미디어 위 글자 가독성을 위한 상하 그라데이션 — 사진/영상이 실제로 있을 때만 */
+.hero__slide--media .hero__bg.has-media::after{
+  content:"";
+  position:absolute; inset:0;
+  background:linear-gradient(to bottom, rgba(0,0,0,.28), rgba(0,0,0,0) 30%,
+                                        rgba(0,0,0,0) 68%, rgba(0,0,0,.32));
+  pointer-events:none;
+}
+
+.hero__mark{
+  position:relative; z-index:2;
+  padding:0 var(--pad);
+  text-align:center;
+  color:var(--on-media);
+  font-family:var(--sans);
+  font-size:clamp(52px, 11vw, 168px);
+  line-height:.95;
+  letter-spacing:var(--title-track);
+  transition:opacity var(--dur) var(--ease);
+}
+/* 사진 슬라이드는 글자 없이 전체가 링크 — 점 네비게이션(z-index 3)보다 아래 */
+.hero__link{ position:absolute; inset:0; z-index:2; }
+/* 배경이 밝은 사진 슬라이드 — 로고 · 점이 검게 바뀌므로 위아래 어두운 그라데이션은 끕니다 */
+.hero__slide--light .hero__bg.has-media::after{ display:none; }
+
+/* 문장 슬라이드 — 밝은 바탕에 검은 세리프 */
+.hero__slide--text{ background:var(--bg-soft); }
+.hero__slide--text .hero__mark{
+  color:var(--ink);
+  font-size:clamp(34px, 5.6vw, 82px);
+  line-height:1.06;
+  letter-spacing:var(--title-track);
+  max-width:19ch;
+}
+
+/* 슬라이드 표시 — 하단 바(높이 42px)를 피해 그 위 왼쪽에 둡니다 */
+.hero__dots{
+  position:absolute; z-index:3;
+  left:var(--pad); bottom:calc(var(--pad) + 56px);
+  display:flex; gap:7px;
+}
+.hero__dot{
+  width:5px; height:5px; border-radius:50%;
+  background:currentColor; opacity:.35;
+  border:0; padding:0; cursor:pointer;
+  transition:opacity .3s var(--ease);
+}
+.hero__dot.is-on{ opacity:1; }
+.hero__dots{ color:var(--on-media); }
+.hero__dots.is-dark{ color:var(--ink); }
+
+/* --------------------------------------------------------------------------
+   6. 프로젝트 그리드 — 메이슨리, 카드 밑 세리프 태그라인
+-------------------------------------------------------------------------- */
+
+.grid-block{ padding:20px var(--pad) 120px; }
+
+/* 목록 그리드는 2열 (메이슨리). 프로젝트가 많아지면 3으로 올리세요. */
+.grid{
+  columns:2;
+  column-gap:var(--gap);
+}
+
+.grid__item{
+  width:100%;
+  display:inline-block;
+  break-inside:avoid;
+  margin-bottom:var(--gap-y);
+}
+
+.grid__card{ position:relative; }
+
+/* 상세 페이지 맨 아래 '다른 프로젝트' — 두 개를 가로로 나란히 (휴대폰에서도).
+   메이슨리(columns)는 카드가 둘뿐이면 한 줄에 몰릴 수 있어 일반 그리드로 둡니다 */
+.grid--pair{
+  columns:auto;
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  column-gap:var(--gap);
+  align-items:start;
+}
+.grid--pair .grid__item{ display:block; margin-bottom:0; }
+
+.grid__cap{
+  display:block;
+  padding-top:20px;
+  text-align:center;
+  font-family:var(--sans);
+  font-size:22px;
+  line-height:1.2;
+  letter-spacing:var(--title-track);
+  transition:color .5s var(--ease);
+}
+.grid__item:hover .grid__cap{ color:var(--ink-mute); }
+
+.grid__client{
+  display:block;
+  padding-top:8px;
+  text-align:center;
+  font-family:var(--mono);
+  font-size:var(--ui-size); font-weight:400; letter-spacing:var(--ui-track); text-transform:uppercase;
+  color:var(--ink-mute);
+  opacity:0;
+  transition:opacity .4s var(--ease);
+}
+.grid__item:hover .grid__client{ opacity:1; }
+
+/* 등장 애니메이션 */
+.js .reveal{ opacity:0; transform:translateY(18px); }
+.js .reveal.is-in{
+  opacity:1; transform:none;
+  transition:opacity .9s var(--ease), transform .9s var(--ease);
+}
+
+/* --------------------------------------------------------------------------
+   7. 마퀴 밴드 — 100px 세리프 문장이 가로로 흐름
+-------------------------------------------------------------------------- */
+
+.band{ border-top:1px solid var(--line); }
+
+.band__row{
+  position:relative;
+  border-bottom:1px solid var(--line);
+  overflow:hidden;
+}
+
+.marquee{
+  display:flex;
+  width:max-content;
+  will-change:transform;
+}
+
+.marquee__set{ display:flex; flex-shrink:0; }
+
+.marquee__cell{
+  display:flex;
+  align-items:center;
+  gap:20px;
+  padding:12px 0;
+  padding-right:20px;
+  white-space:nowrap;
+  transition:color .5s var(--ease);
+}
+.marquee__cell:hover{ color:var(--ink-mute); }
+
+.marquee__text{
+  font-family:var(--sans);
+  font-size:100px;
+  line-height:1.2;
+  letter-spacing:var(--title-track);
+}
+
+.marquee__thumb{
+  flex-shrink:0;
+  width:154px; height:132px;
+  border-radius:var(--radius);
+}
+
+/* --------------------------------------------------------------------------
+   8. 푸터
+-------------------------------------------------------------------------- */
+
+.foot{
+  /* 아래쪽 여백은 고정된 바에 마지막 줄이 가리지 않을 만큼 둡니다 */
+  padding:80px var(--pad) 130px;
+  border-top:1px solid var(--line);
+}
+
+.foot__rows{ max-width:520px; }
+
+.foot__row{
+  display:grid;
+  grid-template-columns:110px 1fr;
+  gap:12px;
+  padding:11px 0;
+  border-bottom:1px solid rgba(0,0,0,.14);
+}
+.foot__row:first-child{ border-top:1px solid rgba(0,0,0,.14); }
+
+.foot__label{
+  font-family:var(--mono);
+  font-size:var(--ui-size); font-weight:400; letter-spacing:var(--ui-track); text-transform:uppercase;
+  color:var(--ink-mute);
+  line-height:1.6;
+}
+.foot__value{
+  font-family:var(--sans);
+  font-size:17px;
+  line-height:1.35;
+  transition:color var(--dur) var(--ease);
+}
+a.foot__value:hover{ color:var(--ink-mute); }
+
+.foot__end{
+  display:flex; justify-content:space-between; align-items:baseline;
+  gap:24px;
+  margin-top:64px;
+  font-family:var(--mono);
+  font-size:var(--ui-size); font-weight:400; letter-spacing:var(--ui-track); text-transform:uppercase;
+  color:var(--ink-mute);
+}
+
+/* --------------------------------------------------------------------------
+   10. 내부 페이지 — projects / about / work
+-------------------------------------------------------------------------- */
+
+.page{ padding-top:96px; }
+
+.page__head{
+  padding:60px var(--pad) 44px;
+}
+.page__title{
+  font-family:var(--sans);
+  font-size:clamp(38px, 6.4vw, 92px);
+  line-height:1.02;
+  letter-spacing:var(--title-track);
+  max-width:16ch;
+}
+.page__kicker{
+  margin-bottom:26px;
+  color:var(--ink-mute);
+}
+
+/* about */
+.about-lead{
+  padding:24px var(--pad) 96px;
+}
+.about-lead p{
+  font-family:var(--sans);
+  font-size:clamp(24px, 3.2vw, 44px);
+  line-height:1.24;
+  letter-spacing:var(--title-track);
+  max-width:24ch;
+}
+.about-lead .about-lead__body{
+  margin-top:40px;
+  font-size:clamp(19px, 1.9vw, 26px);
+  letter-spacing:-.022em;   /* 본문 크기라 제목 자간을 따라가지 않습니다 */
+  line-height:1.34;
+  max-width:46ch;
+}
+/* 본문이 여러 문단이면 문단 사이는 큰 문장과의 간격보다 좁게 */
+.about-lead .about-lead__body + .about-lead__body{ margin-top:.8em; }
+
+.about-block{
+  padding:0 var(--pad) 72px;
+}
+.about-block__label{
+  margin-bottom:18px;
+  color:var(--ink);
+}
+.about-block__body{
+  font-family:var(--sans);
+  font-size:clamp(19px, 1.9vw, 26px);
+  line-height:1.36;
+  max-width:46ch;
+}
+/* 항목 나열(Focus) — 항목은 한 덩어리로, 줄은 "·" 뒤에서만, 두 줄이면 길이를 맞춤 */
+.about-block__body--list{ text-wrap:balance; }
+.about-block__item{ white-space:nowrap; }
+
+.about-portrait{
+  padding:0 var(--pad) 96px;
+}
+.about-portrait .media{
+  max-width:420px;
+  aspect-ratio:4/5;
+}
+
+.cv__row{
+  display:grid;
+  grid-template-columns:160px 1fr;   /* "2025.06 — 2025.08" 같은 기간이 한 줄에 들어가는 폭 */
+  gap:16px;
+  padding:14px 0;
+  border-top:1px solid rgba(0,0,0,.14);
+  max-width:820px;
+}
+.cv__row:last-child{ border-bottom:1px solid rgba(0,0,0,.14); }
+.cv__when{
+  font-family:var(--mono);
+  font-size:var(--ui-size); font-weight:400; letter-spacing:var(--ui-track); text-transform:uppercase;
+  color:var(--ink-mute); line-height:1.7;
+}
+.cv__body{ min-width:0; }
+.cv__what{ font-family:var(--sans); font-size:17px; line-height:1.4; }
+
+/* 회사 밑에 한 일 — 이력서의 "–" 목록 그대로, 한 단계 작고 흐리게 */
+.cv__notes{
+  display:grid;
+  gap:5px;
+  margin-top:8px;
+}
+.cv__notes li{
+  position:relative;
+  padding-left:16px;
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.45;
+  color:var(--ink-mute);
+}
+.cv__notes li::before{
+  content:"–";
+  position:absolute;
+  left:0;
+}
+
+/* work 상세 */
+.work__head{
+  padding:40px var(--pad) 56px;
+  text-align:center;
+}
+.work__title{
+  font-family:var(--sans);
+  font-size:clamp(46px, 9vw, 132px);
+  line-height:.98;
+  letter-spacing:var(--title-track);
+  text-wrap:balance;
+}
+/* 분야 — 제목 위 작은 라벨 (i-D 기사 제목 위 카테고리처럼, New Letter Gothic) */
+.work__kicker{
+  display:flex; flex-wrap:wrap; justify-content:center;
+  gap:10px 0;
+  margin-bottom:26px;
+}
+.work__kicker li{
+  font-family:var(--mono);
+  font-size:var(--ui-size);
+  font-weight:400;
+  letter-spacing:var(--ui-track);
+  text-transform:uppercase;
+  line-height:1;
+  padding:0 16px;
+  border-right:1px solid rgba(0,0,0,.28);
+}
+.work__kicker li:last-child{ border-right:0; }
+
+/* 장소 · 시기 — 제목 바로 밑 한 줄 */
+.work__meta{
+  margin-top:22px;
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.45;
+  color:var(--ink-mute);
+}
+/* 대표 이미지 — 기획 글보다 먼저 한 장 */
+.work__lead{ padding:0 var(--pad); }
+
+/* ---- WHO / WHY / WHAT / HOW / RESULT --------------------------------- */
+
+.brief{
+  max-width:1080px;
+  margin:0 auto;
+  padding:44px var(--pad) 24px;
+}
+
+.brief__row{
+  display:grid;
+  grid-template-columns:150px 1fr;
+  gap:40px;
+  padding:34px 0;
+  border-top:1px solid rgba(0,0,0,.16);
+}
+.brief__row:last-child{ border-bottom:1px solid rgba(0,0,0,.16); }
+
+.brief__label{
+  color:var(--ink);
+  line-height:1.9;
+}
+/* "01 — Why" 밑에 작게 "The Challenge" */
+.brief__label span{ display:block; }
+.brief__label-sub{ color:var(--ink-mute); }
+
+.brief__text{
+  font-family:var(--sans);
+  font-size:clamp(19px, 1.8vw, 25px);
+  line-height:1.42;
+  letter-spacing:-.012em;
+  max-width:52ch;
+  text-wrap:pretty;       /* 문단 끝에 한 단어만 덩그러니 남지 않게 (지원 안 하는 브라우저는 그냥 무시) */
+}
+
+/* WHAT · RESULT 불렛 — 사실은 한 단계 작게, 한눈에 */
+.brief__list{ display:grid; gap:10px; max-width:60ch; }
+.brief__list li{
+  position:relative;
+  padding-left:20px;
+  font-family:var(--sans);
+  font-size:clamp(16px, 1.35vw, 19px);
+  line-height:1.45;
+}
+.brief__list li::before{ content:"–"; position:absolute; left:0; }
+
+/* HOW — 결정 한 줄(큰 글씨) + 그 이유(한 단계 작게) */
+.brief__points{ display:grid; gap:28px; }
+.brief__lead{
+  font-family:var(--sans);
+  font-size:clamp(19px, 1.8vw, 25px);
+  line-height:1.3;
+  letter-spacing:-.012em;
+  max-width:40ch;
+  text-wrap:balance;      /* 두 줄이 되면 길이를 고르게 — 마지막 줄에 한 단어만 남지 않게 */
+}
+.brief__why{
+  margin-top:8px;
+  font-family:var(--sans);
+  font-size:clamp(16px, 1.35vw, 19px);
+  line-height:1.5;
+  max-width:60ch;
+}
+/* "Decision 01" — 결정마다 번호 */
+.brief__num{ color:var(--ink-mute); line-height:1.6; margin-bottom:6px; }
+/* WHY — 큰 글씨 질문 밑의 설명 */
+.brief__q .brief__why{ margin-top:14px; }
+
+/* 무드보드 — 01 Why 부터 오른쪽 좁은 칸에 작게 세로로 (i-D 첫 화면 오른쪽 칸처럼 가는 세로선으로 나눔) */
+.brief--with-aside{
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) 170px;
+  column-gap:36px;
+  max-width:1180px;
+}
+.brief--with-aside .brief__row{ grid-column:1; }
+.brief__aside{
+  grid-column:2;
+  grid-row:2 / span 4;     /* Why · What · How · Result 옆 */
+  align-self:start;
+  padding:34px 0 0 22px;
+  border-left:1px solid rgba(0,0,0,.16);
+}
+.brief__refs{ display:grid; gap:14px; margin-top:16px; }
+.brief__refs-cap{
+  margin-top:14px;
+  font-family:var(--sans);
+  font-size:13px;
+  line-height:1.45;
+  color:var(--ink-mute);
+}
+
+/* RESULT 맨 위의 큰 숫자 */
+.brief__figs{
+  display:flex; flex-wrap:wrap;
+  gap:20px 56px;
+  margin-bottom:30px;
+}
+.fig__value{
+  font-family:var(--sans);
+  font-size:clamp(34px, 4.2vw, 56px);
+  line-height:1;
+  letter-spacing:var(--title-track);
+}
+.fig__label{
+  margin-top:10px;
+  font-family:var(--mono);
+  font-size:var(--ui-size); font-weight:400; letter-spacing:var(--ui-track); text-transform:uppercase;
+  color:var(--ink);
+}
+/* 숫자 밑 한 줄 설명 — "10 of 10 invited" */
+.fig__note{
+  margin-top:4px;
+  font-family:var(--sans);
+  font-size:14px;
+  line-height:1.4;
+  color:var(--ink-mute);
+}
+
+/* minmax(0,1fr) — 칸이 화면보다 넓어지지 않게 묶습니다.
+   없으면 세로 영상(400px) 칸이 좁은 휴대폰에서 페이지를 옆으로 밀어냅니다 */
+.stack{ padding:88px var(--pad) 0; display:grid; grid-template-columns:minmax(0,1fr); gap:var(--gap-y); }
+.stack__row{ display:grid; gap:var(--gap); }
+.stack__row--half{ grid-template-columns:1fr 1fr; }
+/* 가운데 좁게 한 장 — width 를 꼭 줘야 합니다. 없으면 margin:auto 때문에 내용 폭(0)으로 줄어 사진이 사라집니다 */
+.stack__row--inset{ grid-template-columns:1fr; width:100%; max-width:52%; margin:0 auto; }
+
+/* 세로 영상 (9:16) — 한 장이면 가운데, 두 장이면 나란히 */
+.stack__row--reel{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:var(--gap);
+}
+.stack__row--reel .media{
+  width:400px;
+  max-width:100%;
+}
+
+.stack__cap{
+  padding:2px 0 22px;
+  text-align:center;
+  font-family:var(--sans);
+  font-size:17px;
+  color:var(--ink-mute);
+}
+
+.work__more{
+  padding:110px var(--pad) 26px;
+  text-align:center;
+}
+
+.work__next{
+  display:flex; justify-content:space-between; gap:24px;
+  padding:0 var(--pad) 96px;
+}
+
+/* --------------------------------------------------------------------------
+   10-1. 한국어 (KO) 조판
+   -------------------------------------------------------------------------
+   한글은 Pretendard 로 나옵니다 (Helvetica Neue 에 한글이 없어서 --sans 의 다음 순서).
+   - 줄은 띄어쓰기에서만 바꿉니다. 단어 한가운데서 끊기지 않게.
+   - 한글은 글자 키가 커서 영어와 같은 행간이면 줄이 붙어 보여 조금 넓힙니다.
+-------------------------------------------------------------------------- */
+
+html[lang="ko"] body{ word-break:keep-all; overflow-wrap:break-word; }
+
+html[lang="ko"] .hero__slide--text .hero__mark{ line-height:1.22; }
+/* 목록 페이지 제목(.page__title)과 맨 아래 흐르는 띠(.marquee__text)는 한국어에서도 영어라
+   한국어용 행간을 따로 두지 않습니다 — 언어를 바꿔도 높이가 그대로입니다 */
+html[lang="ko"] .about-lead p{ line-height:1.38; }
+/* 목록 카드 밑 이름(.grid__cap)도 두 언어에서 영어라 한국어용 행간을 두지 않습니다 */
+html[lang="ko"] .brief__text,
+html[lang="ko"] .about-lead .about-lead__body,
+html[lang="ko"] .about-block__body{ line-height:1.68; }
+html[lang="ko"] .stack__cap{ line-height:1.55; }
+html[lang="ko"] .cv__what,
+html[lang="ko"] .cv__notes li{ line-height:1.6; }
+html[lang="ko"] .brief__list li,
+html[lang="ko"] .brief__why{ line-height:1.65; }
+html[lang="ko"] .brief__lead{ line-height:1.5; }
+html[lang="ko"] .work__meta,
+html[lang="ko"] .fig__note{ line-height:1.6; }
+html[lang="ko"] .brief__refs-cap{ line-height:1.6; }
+
+/* --------------------------------------------------------------------------
+   11. 반응형
+-------------------------------------------------------------------------- */
+
+@media (max-width:1000px){
+  :root{ --pad:20px; --gap:12px; --gap-y:16px; }
+
+  .head__logo{ padding:12px 0; font-size:34px; }
+
+  .bar__item{ padding:4px 11px; }
+
+  .grid__cap{ font-size:17px; padding-top:12px; }
+
+  .marquee__text{ font-size:44px; }
+  .marquee__thumb{ width:76px; height:64px; }
+
+  .band{ display:none; }
+
+  .stack__row--inset{ max-width:100%; }
+  .page{ padding-top:64px; }
+
+  .brief{ padding:64px var(--pad) 16px; }
+  .brief__row{ grid-template-columns:110px 1fr; gap:20px; padding:26px 0; }
+  .brief__figs{ gap:18px 36px; margin-bottom:22px; }
+  .brief__points{ gap:24px; }
+  .brief--with-aside{ grid-template-columns:minmax(0, 1fr) 130px; column-gap:24px; }
+  .brief__aside{ padding-left:16px; }
+}
+
+@media (max-width:700px){
+  .grid{ columns:1; }
+  .grid.grid--pair{ columns:auto; }
+  .grid--pair .grid__cap{ font-size:15px; }
+  .grid__item{ margin-bottom:28px; }
+  .grid__client{ opacity:1; }
+  .stack__row--half{ grid-template-columns:1fr; }
+  .foot__row{ grid-template-columns:80px 1fr; }
+  .foot__end{ flex-direction:column; gap:8px; }
+  /* 기간을 내용 위로 올립니다 — 좁은 화면에서 옆에 두면 내용이 너무 좁아집니다 */
+  .cv__row{ grid-template-columns:1fr; gap:4px; }
+  .work__next{ flex-direction:column; gap:10px; }
+
+  /* 라벨을 본문 위로 올립니다 */
+  .brief__row{ grid-template-columns:1fr; gap:12px; }
+
+  /* 키워드가 여러 줄로 감기면 줄 끝에 구분선이 남으므로 간격으로 바꿉니다 */
+  /* 분야 라벨이 줄바꿈되면 세로선 대신 간격으로 — 줄 끝에 선이 남지 않게 */
+  .work__kicker{ gap:8px 18px; }
+  .work__kicker li{ padding:0; border-right:0; }
+  /* 무드보드는 Why 밑에 한 줄로 — 높이를 맞춰 비율대로 나눠 씁니다 */
+  .brief--with-aside{ display:block; }
+  .brief__aside{ padding:20px 0 24px; border-left:0; border-top:1px solid rgba(0,0,0,.16); }
+  .brief__refs{ display:flex; align-items:flex-end; gap:8px; margin-top:12px; }
+  .brief__refs .media{ flex:var(--r) 1 0; min-width:0; }
+}
+
+/* 좁은 휴대폰 — 하단 바에 메뉴 4개 + EN · KO 가 한 줄로 들어가도록 단계적으로 조입니다 */
+@media (max-width:480px){
+  .bar__item,
+  .bar__lang-btn{ font-size:13px; }
+  .bar__item{ padding:5px 8px; }
+  .bar__lang-btn{ padding:5px 5px; }
+  .bar__sep{ margin:0 4px; }
+}
+
+@media (max-width:380px){
+  .bar{ max-width:calc(100vw - 24px); }
+  .bar__item,
+  .bar__lang-btn{ font-size:12px; letter-spacing:.02em; }
+  .bar__item{ padding:5px 7px; }
+  .bar__lang-btn{ padding:5px 4px; }
+  .bar__sep{ margin:0 3px; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
+  .js .reveal{ opacity:1; transform:none; }
+}
